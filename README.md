@@ -15,7 +15,8 @@ This repository contains a full-stack application with a FastAPI backend and a S
 - [x] Demonstration of GET requests to the API backend
 - [x] Demonstration of POST requests to the API backend
 
-## Setup
+## Demo
+![Demo](testrun.gif)
 
 ### Prerequisites
 - Python 3.9+
