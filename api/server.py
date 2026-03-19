@@ -3,7 +3,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-
 app = FastAPI()
 
 origins = ["http://localhost:11434"]
@@ -16,19 +15,20 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-class RateLimiter:
-    def __init__(self):
-        self.requests = 0
+# Fixed RateLimiter as proper middleware
+request_count = 0
 
-    async def __call__(self, request: Request):
-        if request.method == "POST":
-            if self.requests < 10:
-                self.requests += 1
-                return await next(self)
-            else:
-                return JSONResponse({"error": "Rate limit exceeded"}, status_code=429)
-
-app.middleware("http", RateLimiter())
+@app.middleware("http")
+async def rate_limiter(request: Request, call_next):
+    global request_count
+    if request.method == "POST":
+        if request_count < 10:
+            request_count += 1
+            response = await call_next(request)
+            return response
+        else:
+            return JSONResponse({"error": "Rate limit exceeded"}, status_code=429)
+    return await call_next(request)
 
 
 # Sample route
